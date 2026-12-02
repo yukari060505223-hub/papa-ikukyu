@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>パパ育休アプリ</title>
+<meta name="description" content="パパ育休を取るときに、夫婦で確認したいことをまとめたアプリです。">
+<meta name="theme-color" content="#1f5a3d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="パパ育休">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700&family=Noto+Sans+JP:wght@400;500;700&display=swap">
+<style>
+/* パパ育休アプリ 本体。データはこの端末の中だけに保存します */
+:root{
+  --bg:#f3f7f4; --surface:#ffffff; --fg:#1f2a37; --muted:#667085; --line:#dfe8e2;
+  --accent:#2c7a52; --accent-soft:#e3f2e9; --done:#2f9e6b; --done-soft:#e3f4ec; --mark:#fff1a8;
+  --warm:#b7701c; --warm-soft:#fbefdf; --quiet:#7d8794; --quiet-soft:#eef1f4;
+  --ban1:#1f5a3d; --ban2:#3f9467; --ban3:#cfe6a8; --line-green:#06c755;
+  --display:"Zen Maru Gothic","Hiragino Maru Gothic ProN","Noto Sans JP",sans-serif;
+  --body:"Noto Sans JP","Hiragino Sans","Yu Gothic",sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#12161c; --surface:#1b212a; --fg:#e7ebf0; --muted:#9aa4b2; --line:#2b3441;
+  --accent:#7fd0a3; --accent-soft:#1d3529; --done:#5fcf98; --done-soft:#1d3329; --mark:#5c5220;
+  --warm:#e3a55a; --warm-soft:#3a2c1a; --quiet:#a3acb8; --quiet-soft:#252c36;
+  --ban1:#103223; --ban2:#235a3f; --ban3:#4f6a35; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#12161c; --surface:#1b212a; --fg:#e7ebf0; --muted:#9aa4b2; --line:#2b3441;
+  --accent:#7fd0a3; --accent-soft:#1d3529; --done:#5fcf98; --done-soft:#1d3329; --mark:#5c5220;
+  --warm:#e3a55a; --warm-soft:#3a2c1a; --quiet:#a3acb8; --quiet-soft:#252c36;
+  --ban1:#103223; --ban2:#235a3f; --ban3:#4f6a35; color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--fg);font-family:var(--body);font-size:16px;line-height:1.75;-webkit-text-size-adjust:100%}
+.app{max-width:480px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column;background:var(--bg)}
+/* 上のバー */
+.top{position:sticky;top:0;z-index:5;color:#fff;padding:calc(env(safe-area-inset-top,0px) + 12px) 16px 12px;
+  background:radial-gradient(circle at 90% 0%,color-mix(in srgb,var(--ban3) 70%,transparent) 0,transparent 55%),linear-gradient(120deg,var(--ban1),var(--ban2));
+  display:flex;align-items:center;gap:12px}
+.top .ttl{flex:1;min-width:0}
+.top small{display:block;font-size:11px;letter-spacing:.1em;opacity:.85}
+.top h1{margin:0;font-family:var(--display);font-size:18px;line-height:1.35}
+main{flex:1;padding:16px 16px calc(32px + env(safe-area-inset-bottom,0px))}
+section.screen{display:none}
+section.screen.on{display:block}
+h2{font-family:var(--display);font-size:17px;margin:22px 0 8px;line-height:1.5}
+h2:first-child{margin-top:4px}
+.lead{font-size:14px;color:var(--muted);margin:0 0 14px}
+.card{background:var(--surface);border-radius:14px;box-shadow:0 1px 3px rgba(20,30,50,.06);padding:16px;margin-bottom:12px}
+/* 入力 */
+.field{display:grid;gap:4px;margin-bottom:14px}
+.field:last-child{margin-bottom:0}
+.field label{font-weight:700;font-size:15px}
+.field .sub{font-size:13px;color:var(--muted)}
+.field input[type=date],.field input[type=text]{font:inherit;font-size:16px;padding:10px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);color:var(--fg);width:100%}
+.field input:focus{outline:2px solid var(--accent);outline-offset:1px}
+.seg{display:flex;gap:8px;flex-wrap:wrap}
+.seg button{font:inherit;font-size:14px;padding:6px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--surface);color:var(--fg);cursor:pointer}
+.seg button[aria-pressed=true]{border-color:var(--accent);background:var(--accent-soft);color:var(--accent);font-weight:700}
+.dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0;font-size:15px}
+.dl dt{color:var(--muted)}
+.dl dd{margin:0;font-weight:700;font-variant-numeric:tabular-nums}
+.dl dd .why{display:block;font-weight:400;font-size:12px;color:var(--muted)}
+.btn{display:block;width:100%;font:inherit;font-size:16px;font-weight:700;border-radius:999px;padding:12px;cursor:pointer;border:0;background:var(--accent);color:var(--surface);margin-top:6px}
+/* チェックリスト */
+.progress{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--muted);margin-bottom:6px}
+.bar{flex:1;height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--done);width:0;transition:width .3s}
+.grp{margin-bottom:12px}
+.grp h3{font-family:var(--display);font-size:15px;margin:18px 0 6px;color:var(--accent);display:flex;gap:8px;align-items:baseline}
+.grp h3 span{font-family:var(--body);font-size:12px;color:var(--muted);font-weight:400}
+.item{background:var(--surface);border-radius:12px;box-shadow:0 1px 2px rgba(20,30,50,.05);margin-bottom:8px;overflow:hidden;transition:opacity .35s,transform .35s,max-height .35s,margin .35s;max-height:600px}
+.item.leaving{opacity:0;transform:translateX(40px);max-height:0;margin:0}
+.row{display:flex;gap:12px;align-items:flex-start;padding:12px 14px}
+.ck{flex:none;width:26px;height:26px;border-radius:50%;border:2px solid var(--line);background:var(--surface);cursor:pointer;margin-top:1px;display:grid;place-items:center;padding:0}
+.ck:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.ck svg{width:14px;height:14px;opacity:0}
+.item.checked .ck{background:var(--done);border-color:var(--done)}
+.item.checked .ck svg{opacity:1}
+.txt{flex:1;min-width:0}
+.txt b{font-weight:700;display:block;line-height:1.5}
+.txt .note{font-size:13px;color:var(--muted);display:block;margin-top:2px;line-height:1.6}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.tag{font-size:12px;line-height:1.6;padding:1px 8px;border-radius:6px;white-space:nowrap}
+.tag.due{background:var(--warm-soft);color:var(--warm);font-weight:700}
+.tag.who{background:var(--quiet-soft);color:var(--quiet)}
+.online{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--accent);background:var(--accent-soft);border-radius:6px;padding:1px 8px;line-height:1.6;border:1px dashed color-mix(in srgb,var(--accent) 45%,transparent)}
+.kids{list-style:none;margin:0;padding:0 14px 10px 52px}
+.kids li{display:flex;gap:10px;align-items:flex-start;font-size:14px;padding:5px 0;border-top:1px solid var(--line);transition:opacity .3s}
+.kids li .ck{width:20px;height:20px;border-width:1.5px}
+.kids li .ck svg{width:11px;height:11px}
+.kids li.checked .ck{background:var(--done);border-color:var(--done)}
+.kids li.checked .ck svg{opacity:1}
+.kids li.checked span{color:var(--muted);text-decoration:line-through}
+.donebox{margin-top:18px}
+.donebox summary{cursor:pointer;font-size:14px;color:var(--muted);padding:8px 2px}
+.donebox .d{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px;color:var(--muted);padding:8px 12px;background:var(--done-soft);border-radius:10px;margin-bottom:6px}
+.donebox .d s{text-decoration-color:var(--done)}
+.donebox .d button{font:inherit;font-size:12px;border:0;background:none;color:var(--accent);cursor:pointer;white-space:nowrap}
+.tips{font-size:13px;color:var(--muted);background:var(--quiet-soft);border-radius:10px;padding:10px 14px;margin-top:10px}
+.tips p{margin:0 0 4px}
+.tips p:last-child{margin:0}
+/* 共通 */
+.hint{font-size:13px;color:var(--muted);margin:10px 2px 0}
+.addnote{font-size:12px;color:var(--warm);margin:8px 2px 0}
+/* パパ育休 */
+.rule{background:var(--surface);border-radius:12px;box-shadow:0 1px 2px rgba(20,30,50,.05);padding:14px 16px;margin-bottom:10px}
+.rule h3{font-family:var(--display);font-size:16px;margin:0 0 6px;line-height:1.5;color:var(--accent)}
+.rule p{margin:0 0 6px;font-size:15px}
+.rule p:last-child{margin:0}
+.rule .mk{font-weight:700;background:linear-gradient(transparent 62%,var(--mark) 62%)}
+.talk{background:var(--warm-soft);border-radius:12px;padding:14px 16px;margin-bottom:14px}
+.talk b{color:var(--warm)}
+.judge{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
+.judge li{font-size:14px;padding:8px 12px;border-radius:10px;background:var(--quiet-soft);line-height:1.6}
+.judge li.ok{background:var(--done-soft)}
+.judge li.ng{background:var(--warm-soft)}
+.judge li b{display:block}
+/* 下のタブ */
+nav.bottom{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--surface);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav.bottom .in{max-width:480px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr)}
+nav.bottom button{font:inherit;font-size:12px;background:none;border:0;color:var(--muted);padding:8px 0 10px;cursor:pointer;display:grid;justify-items:center;gap:2px}
+nav.bottom button svg{width:22px;height:22px}
+nav.bottom button[aria-current=page]{color:var(--accent);font-weight:700}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%) translateY(20px);background:var(--fg);color:var(--bg);font-size:14px;padding:8px 16px;border-radius:999px;opacity:0;transition:.25s;pointer-events:none;z-index:9;white-space:nowrap}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+nav.bottom .in{grid-template-columns:repeat(3,1fr)!important}
+.todo{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.todo li{display:flex;align-items:center;gap:10px;padding:10px 2px;border-bottom:1px solid var(--line)}
+.todo li:last-child{border-bottom:0}
+.todo input{width:22px;height:22px;flex:none;accent-color:var(--done);margin:0}
+.todo label{flex:1;font-size:15px;line-height:1.5;cursor:pointer}
+.todo input:checked+label{color:var(--muted);text-decoration:line-through}
+.todo .go{flex:none;font-size:13px;font-weight:700;color:var(--accent);text-decoration:none;padding:4px 10px;border-radius:999px;background:var(--accent-soft)}
+h2[id]{scroll-margin-top:90px}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div class="ttl"><small>夫婦で確認する</small><h1 id="ttl">パパ育休アプリ</h1></div>
+  </header>
+
+  <main>
+    <!-- 画面4:パパが育休を取る場合 -->
+    <section class="screen on" id="s-papa">
+      <div class="talk">
+        <b>出産の1か月前までに</b>、夫婦で話し合って、パパが育休を取る日を相談しましょう。
+        <div class="field" style="margin:10px 0 0">
+          <label for="due">出産予定日</label>
+          <input type="date" id="due">
+          <span class="sub" id="talkday">予定日を入れると、話し合いの目安の日が出ます</span>
+        </div>
+      </div>
+
+      <h2>やることチェックリスト</h2>
+      <div class="card">
+        <ul class="todo" id="todo">
+          <li><input type="checkbox" id="c1"><label for="c1">パパ育休の申請の期限を確認する</label><a class="go" href="#k-apply">見る</a></li>
+          <li><input type="checkbox" id="c2"><label for="c2">社会保険料が免除になる休み方を確認する</label><a class="go" href="#k-hoken">見る</a></li>
+          <li><input type="checkbox" id="c3"><label for="c3">手当が多くなる休み方を確認する</label><a class="go" href="#k-teate">見る</a></li>
+          <li><input type="checkbox" id="c4"><label for="c4">休む日を、ためしに入れてみる</label><a class="go" href="#k-try">見る</a></li>
+          <li><input type="checkbox" id="c5"><label for="c5">パパ育休の給付金の申請を期限までに行う</label><a class="go" href="#k-kyufu">見る</a></li>
+          <li><input type="checkbox" id="c6"><label for="c6">他の制度について確認する</label><a class="go" href="https://note.com/yuu_mama_ikukyu/n/n8bf60ad62237" target="_blank" rel="noopener">見る</a></li>
+        </ul>
+        <p class="hint" id="todocount" style="margin-top:8px"></p>
+      </div>
+
+      <h2 id="k-apply">パパ育休の申請の期限</h2>
+      <div class="rule"><h3>パパ育休の取得申請は、出産予定日の2週間前までにする</h3>
+        <p>産後パパ育休を取りたいことを、出産予定日の2週間前までに会社に申請します。</p>
+        <p id="applyday" class="mk" style="display:inline">出産予定日を入れると、申請の期限の日が出ます</p></div>
+
+      <h2 id="k-hoken">社会保険料が免除になる休み方</h2>
+      <div class="rule"><h3>① 月末を含めて休む</h3>
+        <p>社会保険料は、その月の月末に育休中であれば、その月の分が免除になります。</p>
+        <p>たとえば、<span class="mk">月末の1日を含めて休むだけで</span>、その月の健康保険料と厚生年金保険料が、まるごと免除になります。</p></div>
+      <div class="rule"><h3>② 開始日と終了日が同じ月の中で、14日以上休む</h3>
+        <p>月末を含まなくても、休み始める日と終わる日が同じ月の中にあって、14日以上休めば、その月の社会保険料は免除になります。</p>
+        <p>反対に、月の途中から10日だけ休んで、月末前に終わる、という取り方だと、その月の社会保険料は免除になりません。</p>
+        <p>同じ日数を休むなら、<span class="mk">月末にかかるように、日を少しずらす</span>のがおすすめです。</p></div>
+      <div class="rule"><h3>③ ボーナスの月は、月末を含んで1か月を超えて休む</h3>
+        <p>ボーナスにかかる社会保険料は、お給料とはルールが違います。免除になるのは、<span class="mk">月末を含めて、1か月を超えて続けて休んだときだけ</span>です。</p>
+        <p>たとえば、ボーナスが6月に出る会社なら、6月の月末を含めて、1か月を超えて続けて休むと、ボーナスの社会保険料も免除になります。</p>
+        <p>産後パパ育休だけでは28日までなので、ふつうの育休とつなげて考えてみてください。</p></div>
+
+      <h2 id="k-teate">連休を含めて休むと、手当も多くなる</h2>
+      <div class="rule"><p>カレンダー通りのお休みの会社の場合、育休の手当は、土日や祝日の分も出ます。</p>
+        <p>大型連休を含めて休めば、もともと休みの日にも手当がつくので、そのぶん受け取る金額が多くなります。</p></div>
+
+      <h2 id="k-try">休む日を、ためしに入れてみる</h2>
+      <div class="card">
+        <div class="field"><label for="pstart">育休を始める日</label><input type="date" id="pstart"></div>
+        <div class="field"><label for="pend">育休を終える日</label><input type="date" id="pend"></div>
+        <div class="field"><label for="bonus">ボーナスが出る月(わかれば)</label><input type="text" id="bonus" inputmode="numeric" placeholder="例: 6"></div>
+        <ul class="judge" id="judge"></ul>
+      </div>
+
+      <h2 id="k-kyufu">パパ育休の給付金の申請</h2>
+      <div class="rule">
+        <p>パパの側は、産後パパ育休の給付金の67%と、上乗せ分の13%を、一緒に申請することが多いです。</p>
+        <p>その場合の期限は、次のどちらかの日の翌日から、<span class="mk">2か月後の月末まで</span>です。</p>
+        <ul style="margin:0 0 6px;padding-left:1.2em;font-size:15px">
+          <li>生まれた日か予定日の、遅いほうから8週間が過ぎた日</li>
+          <li>産後パパ育休を28日取り終えた日、または、2回目の産後パパ育休が終わった日</li>
+        </ul>
+        <p>ちょっとややこしいですよね。パパには、会社の担当者に<span class="mk">「出生後休業支援給付金の分も一緒に申請してもらえますか?」</span>と聞いてもらえば十分です。</p>
+      </div>
+
+      <h2>休む日を決める前に</h2>
+      <div class="rule"><p>免除になるかどうかは、会社の担当者もよく知らないことがあります。パパとママでしっかり、パパの育休を取る日を確認しておきましょう。</p></div>
+    </section>
+
+  </main>
+
+</div>
+
+<script>
+
+/* 状態(この端末の中だけに保存) */
+const S={};
+const $=id=>document.getElementById(id);
+try{Object.assign(S,JSON.parse(localStorage.getItem('papa-ikukyu-v1')||'{}'))}catch(e){}
+function save(){try{localStorage.setItem('papa-ikukyu-v1',JSON.stringify(S))}catch(e){}}
+
+const W='日月火水木金土';
+function parse(s){if(!s)return null;const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)}
+function add(d,n){const x=new Date(d);x.setDate(x.getDate()+n);return x}
+function md(d){return d?`${d.getMonth()+1}月${d.getDate()}日(${W[d.getDay()]})`:null}
+
+/* パパ育休 */
+['due','pstart','pend','bonus'].forEach(k=>{$(k).value=S[k]||'';$(k).addEventListener('input',e=>{S[k]=e.target.value;save();renderPapa()})});
+function lastDay(y,m){return new Date(y,m+1,0)}
+function renderPapa(){
+ const due=parse(S.due);
+ $('applyday').textContent=due?`申請の期限: ${md(add(due,-14))} まで`:'出産予定日を入れると、申請の期限の日が出ます';
+ if(due){const t=new Date(due);t.setMonth(t.getMonth()-1);$('talkday').innerHTML=`話し合いの目安: <b>${md(t)}</b> までに`}
+ else $('talkday').textContent='予定日を入れると、話し合いの目安の日が出ます';
+ const a=parse(S.pstart),b=parse(S.pend),J=$('judge');
+ if(!a||!b||b<a){J.innerHTML='<li>始める日と終える日を入れると、どの月の社会保険料が免除になりそうか表示します。</li>';return}
+ const days=Math.round((b-a)/864e5)+1;let out=[];
+ for(let y=a.getFullYear(),m=a.getMonth();new Date(y,m,1)<=b;m++){if(m>11){m=0;y++}
+  const L=lastDay(y,m),inc=a<=L&&b>=L,same=a.getFullYear()===y&&a.getMonth()===m&&b.getFullYear()===y&&b.getMonth()===m;
+  let ok=false,why='';
+  if(inc){ok=true;why='月末を含んで休むので、①にあてはまります'}
+  else if(same&&days>=14){ok=true;why=`同じ月の中で${days}日休むので、②にあてはまります`}
+  else if(same){why=`同じ月の中で${days}日なので、14日にとどきません。月末にかかるように、日を少しずらすのがおすすめです`}
+  else why='この月は月末を含まないので、免除になりません';
+  let bon='';const bm=parseInt(S.bonus,10);
+  if(bm===m+1){const over=b>=new Date(a.getFullYear(),a.getMonth()+1,a.getDate());
+   bon=(inc&&over)?'<br>ボーナスの社会保険料も免除になりそうです(③)':'<br>ボーナスの社会保険料は免除になりません。月末を含んで、1か月を超えて続けて休むと免除になります(③)'}
+  out.push(`<li class="${ok?'ok':'ng'}"><b>${y}年${m+1}月: ${ok?'免除になりそう':'免除にならない'}</b>${why}${bon}</li>`)}
+ J.innerHTML=out.join('')+`<li>休む日数: ${days}日${days>28?'(産後パパ育休は28日までなので、ふつうの育休とつなげる形です)':''}</li>`}
+renderPapa();
+/* チェックリスト(この端末の中だけに保存) */
+S.todo=S.todo||{};
+document.querySelectorAll('#todo input').forEach(c=>{c.checked=!!S.todo[c.id];c.addEventListener('change',()=>{S.todo[c.id]=c.checked;save();countTodo()})});
+function countTodo(){const all=document.querySelectorAll('#todo input'),n=[...all].filter(c=>c.checked).length;$('todocount').textContent=`${all.length}こ中 ${n}こ できました`}
+countTodo();
+</script>
+</body>
+</html>

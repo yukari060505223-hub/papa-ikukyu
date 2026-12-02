@@ -1,0 +1,6 @@
+{
+  // パパ育休アプリ: public フォルダの中身をそのまま公開します
+  "name": "papa-ikukyu",
+  "compatibility_date": "2025-06-01",
+  "assets": { "directory": "./public" }
+}
